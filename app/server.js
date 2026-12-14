@@ -7,6 +7,7 @@ const express = require('express');
 const session = require('express-session');
 const path = require('path');
 const db = require('./db');
+const perf = require('./lib/performanta');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -46,8 +47,11 @@ app.use(async (req, res, next) => {
     delete req.session.flash;
     res.locals.cale = req.path;
 
-    // Meniul de categorii: categoriile principale + subcategoriile lor (self-join)
-    const { rows } = await db.query(`
+    // Meniul de categorii: categoriile principale + subcategoriile lor (self-join).
+    // Etapa 4: meniul se schimbă rar, așa că îl ținem 5 minute în memorie (cache),
+    // în loc să rulăm interogarea la FIECARE pagină. Cache-ul se golește automat
+    // când administratorul modifică o categorie (routes/admin.js).
+    res.locals.meniuCategorii = await perf.dinCache('meniu', 300, async () => (await db.query(`
       SELECT p.id_categorie, p.nume, p.slug,
              COALESCE(
                json_agg(json_build_object('nume', c.nume, 'slug', c.slug) ORDER BY c.nume)
@@ -57,8 +61,7 @@ app.use(async (req, res, next) => {
       LEFT JOIN categorii c ON c.id_parinte = p.id_categorie
       WHERE p.id_parinte IS NULL
       GROUP BY p.id_categorie
-      ORDER BY p.id_categorie`);
-    res.locals.meniuCategorii = rows;
+      ORDER BY p.id_categorie`)).rows);
 
     // Numărul de produse din coș (doar pentru clienți)
     res.locals.nrCos = 0;
@@ -110,4 +113,7 @@ app.use((err, req, res, next) => {
 // ---- Pornire server -------------------------------------------------
 app.listen(PORT, () => {
   console.log(`TECHGUARD rulează pe http://localhost:${PORT}`);
+  // Etapa 4: view-ul materializat cu vânzările se reîmprospătează la 5 minute
+  perf.reimprospateazaVanzari();
+  setInterval(perf.reimprospateazaVanzari, 5 * 60 * 1000).unref();
 });

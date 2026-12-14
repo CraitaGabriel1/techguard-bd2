@@ -4,6 +4,7 @@
 //  toți pașii, ori niciunul (ROLLBACK la orice eroare).
 // =====================================================================
 const db = require('../db');
+const perf = require('./performanta');
 
 const PRAG_TRANSPORT_GRATUIT = 500;
 const COST_TRANSPORT = 19.99;
@@ -59,7 +60,8 @@ async function plaseazaComanda(idUtilizator, livrare) {
       WITH n AS (SELECT nextval(pg_get_serial_sequence('comenzi', 'id_comanda')) AS id)
       INSERT INTO comenzi (id_comanda, id_utilizator, numar_comanda, metoda_plata, cost_transport,
                            adresa_livrare, oras_livrare, judet_livrare, telefon_contact, observatii)
-      SELECT n.id, $1, 'TG-' || EXTRACT(YEAR FROM NOW()) || '-' || LPAD(n.id::text, 5, '0'),
+      -- LPAD(..., 5) ar TĂIA un id mai lung de 5 cifre (357100 → 35710) → folosim GREATEST
+      SELECT n.id, $1, 'TG-' || EXTRACT(YEAR FROM NOW()) || '-' || LPAD(n.id::text, GREATEST(5, LENGTH(n.id::text)), '0'),
              $2, $3, $4, $5, $6, $7, $8
       FROM n
       RETURNING id_comanda, numar_comanda`,
@@ -87,7 +89,7 @@ async function plaseazaComanda(idUtilizator, livrare) {
       DELETE FROM cos_produse WHERE id_cos = (SELECT id_cos FROM cosuri WHERE id_utilizator = $1)`, [idUtilizator]);
 
     return { id_comanda, numar_comanda };
-  });
+  }).then((rez) => { perf.programeazaReimprospatare(); return rez; });   // Etapa 4: „cele mai vândute”
 }
 
 // ---------------------------------------------------------------------
@@ -116,7 +118,7 @@ async function schimbaStatusComanda(idComanda, statusNou, idUtilizator) {
       }
     }
     await client.query('UPDATE comenzi SET status = $1 WHERE id_comanda = $2', [statusNou, idComanda]);
-  });
+  }).then(() => { if (statusNou === 'anulata') perf.programeazaReimprospatare(); });
 }
 
 // ---------------------------------------------------------------------
@@ -144,7 +146,7 @@ async function creeazaCerereService(idClient, d) {
       WITH n AS (SELECT nextval(pg_get_serial_sequence('cereri_service', 'id_cerere')) AS id)
       INSERT INTO cereri_service (id_cerere, numar_cerere, id_client, id_serviciu, tip_dispozitiv,
                                   marca_dispozitiv, model_dispozitiv, serie_dispozitiv, descriere_problema, cost_estimat)
-      SELECT n.id, 'SRV-' || EXTRACT(YEAR FROM NOW()) || '-' || LPAD(n.id::text, 5, '0'),
+      SELECT n.id, 'SRV-' || EXTRACT(YEAR FROM NOW()) || '-' || LPAD(n.id::text, GREATEST(5, LENGTH(n.id::text)), '0'),
              $1, s.id_serviciu, $3, $4, $5, $6, $7,
              s.pret_estimativ                       -- costul estimat pornește de la prețul serviciului ales
       FROM n

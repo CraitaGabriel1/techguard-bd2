@@ -1,0 +1,18 @@
+<%# Paginare comună pentru listele din admin (Etapa 4).
+    Afișează: « ‹ 1 … 4 5 [6] 7 8 … 250 › » în loc de toate paginile.
+    Variabile necesare: pagina, nrPagini, f (filtrele curente din URL) %>
+<% if (nrPagini > 1) {
+     const link = (i) => '?' + new URLSearchParams({ ...f, pagina: i }).toString();
+     const pagini = new Set([1, nrPagini]);
+     for (let i = pagina - 2; i <= pagina + 2; i++) if (i >= 1 && i <= nrPagini) pagini.add(i);
+     const lista = [...pagini].sort((a, b) => a - b);
+%>
+  <nav class="pagination" aria-label="Paginare">
+    <% if (pagina > 1) { %><a href="<%= link(pagina - 1) %>" aria-label="Pagina anterioară">‹</a><% } %>
+    <% lista.forEach((i, k) => { %>
+      <% if (k > 0 && i - lista[k - 1] > 1) { %><span class="gap">…</span><% } %>
+      <a href="<%= link(i) %>" class="<%= i === pagina ? 'active' : '' %>"><%= i.toLocaleString('ro-RO') %></a>
+    <% }) %>
+    <% if (pagina < nrPagini) { %><a href="<%= link(pagina + 1) %>" aria-label="Pagina următoare">›</a><% } %>
+  </nav>
+<% } %>

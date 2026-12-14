@@ -4,6 +4,7 @@
 // =====================================================================
 const express = require('express');
 const db = require('../db');
+const perf = require('../lib/performanta');
 
 const router = express.Router();
 const PE_PAGINA = 12;
@@ -30,17 +31,29 @@ router.get('/', async (req, res, next) => {
       GROUP BY p.id_categorie
       ORDER BY p.id_categorie`);
 
-    // Cele mai vândute produse (din comenzile care nu au fost anulate)
-    const topVanzari = await db.query(`
-      SELECT ${COLOANE_CARD}, SUM(dc.cantitate) AS bucati_vandute
-      FROM detalii_comanda dc
-      JOIN comenzi co   ON co.id_comanda = dc.id_comanda AND co.status <> 'anulata'
-      JOIN produse p    ON p.id_produs = dc.id_produs AND p.activ
-      JOIN marci m      ON m.id_marca = p.id_marca
-      JOIN categorii c  ON c.id_categorie = p.id_categorie
-      GROUP BY p.id_produs, m.nume, c.nume
-      ORDER BY bucati_vandute DESC, p.nume
-      LIMIT 8`);
+    // Cele mai vândute produse (din comenzile care nu au fost anulate).
+    // Etapa 4: agregarea a sute de mii de rânduri la fiecare vizită era cea mai
+    // lentă interogare (~500 ms). Acum citim rezultatul gata calculat din view-ul
+    // materializat mv_vanzari_produse (~0,1 ms), reîmprospătat automat.
+    const topVanzari = (await perf.areViewVanzari())
+      ? await db.query(`
+          SELECT ${COLOANE_CARD}, v.bucati_vandute
+          FROM mv_vanzari_produse v
+          JOIN produse p   ON p.id_produs = v.id_produs AND p.activ
+          JOIN marci m     ON m.id_marca = p.id_marca
+          JOIN categorii c ON c.id_categorie = p.id_categorie
+          ORDER BY v.bucati_vandute DESC, p.nume
+          LIMIT 8`)
+      : await db.query(`
+          SELECT ${COLOANE_CARD}, SUM(dc.cantitate) AS bucati_vandute
+          FROM detalii_comanda dc
+          JOIN comenzi co   ON co.id_comanda = dc.id_comanda AND co.status <> 'anulata'
+          JOIN produse p    ON p.id_produs = dc.id_produs AND p.activ
+          JOIN marci m      ON m.id_marca = p.id_marca
+          JOIN categorii c  ON c.id_categorie = p.id_categorie
+          GROUP BY p.id_produs, m.nume, c.nume
+          ORDER BY bucati_vandute DESC, p.nume
+          LIMIT 8`);
 
     // Produsele adăugate cel mai recent
     const noutati = await db.query(`
@@ -253,11 +266,15 @@ router.get('/api/live', async (req, res, next) => {
 // Stocul unui produs (pagina produsului îl actualizează singură)
 router.get('/api/stoc/:id', async (req, res, next) => {
   try {
+    // Etapa 4 – interogare rescrisă: în loc să unim fiecare vânzare cu tabelul
+    // comenzi (JOIN pe ~10.000 de rânduri), scădem doar comenzile anulate cu
+    // NOT EXISTS, folosind indexul parțial idx_comenzi_anulate (50 ms → 4 ms).
     const { rows } = await db.query(`
       SELECT p.stoc,
              (SELECT COALESCE(SUM(d.cantitate), 0) FROM detalii_comanda d
-              JOIN comenzi c ON c.id_comanda = d.id_comanda AND c.status <> 'anulata'
-              WHERE d.id_produs = p.id_produs) AS vandute
+              WHERE d.id_produs = p.id_produs
+                AND NOT EXISTS (SELECT 1 FROM comenzi c
+                                WHERE c.id_comanda = d.id_comanda AND c.status = 'anulata')) AS vandute
       FROM produse p WHERE p.id_produs = $1`, [req.params.id]);
     res.json(rows[0] || {});
   } catch (err) { next(err); }

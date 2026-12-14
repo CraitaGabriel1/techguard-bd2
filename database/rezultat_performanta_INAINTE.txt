@@ -1,0 +1,376 @@
+SET
+SET
+######## T1. Autentificare: caută utilizatorul după email (routes/auth.js) ########
+                                   QUERY PLAN                                   
+--------------------------------------------------------------------------------
+ Nested Loop (actual time=0.979..1.891 rows=1.00 loops=1)
+   Join Filter: (r.id_rol = u.id_rol)
+   Buffers: shared hit=127
+   ->  Seq Scan on utilizatori u (actual time=0.961..1.872 rows=1.00 loops=1)
+         Filter: (lower((email)::text) = 'client2500@volum.techguard.ro'::text)
+         Rows Removed by Filter: 5009
+         Buffers: shared hit=126
+   ->  Materialize (actual time=0.016..0.017 rows=1.00 loops=1)
+         Storage: Memory  Maximum Storage: 17kB
+         Buffers: shared hit=1
+         ->  Seq Scan on roluri r (actual time=0.013..0.013 rows=1.00 loops=1)
+               Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=222 read=2
+ Planning Time: 3.527 ms
+ Execution Time: 1.948 ms
+(16 rows)
+
+######## T2. Căutare live în bara de sus: „rtx” (routes/public.js /api/cautare) ########
+                                                                    QUERY PLAN                                                                     
+---------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=11.547..11.550 rows=5.00 loops=1)
+   Buffers: shared hit=1362
+   ->  Sort (actual time=11.546..11.548 rows=5.00 loops=1)
+         Sort Key: ((p.stoc = 0)), p.nume
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=1362
+         ->  Hash Join (actual time=0.067..11.484 rows=5.00 loops=1)
+               Hash Cond: (p.id_marca = m.id_marca)
+               Join Filter: (((p.nume)::text ~~* '%rtx%'::text) OR ((m.nume)::text ~~* '%rtx%'::text) OR ((p.cod_produs)::text ~~* '%rtx%'::text))
+               Rows Removed by Join Filter: 31
+               Buffers: shared hit=1354
+               ->  Seq Scan on produse p (actual time=0.030..11.402 rows=36.00 loops=1)
+                     Filter: activ
+                     Rows Removed by Filter: 50001
+                     Buffers: shared hit=1353
+               ->  Hash (actual time=0.019..0.019 rows=23.00 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on marci m (actual time=0.006..0.008 rows=23.00 loops=1)
+                           Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=132 read=3
+ Planning Time: 4.371 ms
+ Execution Time: 11.610 ms
+(24 rows)
+
+######## T3. Admin › Produse: căutare după nume sau cod în TOATE produsele (routes/admin.js) ########
+                                                    QUERY PLAN                                                    
+------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=49.030..49.031 rows=0.00 loops=1)
+   Buffers: shared hit=1356
+   ->  Sort (actual time=49.028..49.029 rows=0.00 loops=1)
+         Sort Key: id_produs DESC
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=1356
+         ->  Seq Scan on produse p (actual time=48.971..48.971 rows=0.00 loops=1)
+               Filter: (((nume)::text ~~* '%ultra 4321%'::text) OR ((cod_produs)::text ~~* '%ultra 4321%'::text))
+               Rows Removed by Filter: 50037
+               Buffers: shared hit=1353
+ Planning:
+   Buffers: shared hit=4
+ Planning Time: 0.591 ms
+ Execution Time: 49.066 ms
+(14 rows)
+
+######## T4. Catalog: o categorie, sortat după noutate, pagina 1 (routes/public.js) ########
+                                                QUERY PLAN                                                
+----------------------------------------------------------------------------------------------------------
+ Limit (actual time=7.918..7.921 rows=12.00 loops=1)
+   Buffers: shared hit=1358
+   ->  Sort (actual time=7.917..7.920 rows=12.00 loops=1)
+         Sort Key: p.data_adaugare DESC, p.id_produs DESC
+         Sort Method: quicksort  Memory: 27kB
+         Buffers: shared hit=1358
+         ->  Nested Loop (actual time=0.031..7.879 rows=14.00 loops=1)
+               Join Filter: (m.id_marca = p.id_marca)
+               Rows Removed by Join Filter: 308
+               Buffers: shared hit=1355
+               ->  Seq Scan on marci m (actual time=0.010..0.012 rows=23.00 loops=1)
+                     Buffers: shared hit=1
+               ->  Materialize (actual time=0.001..0.341 rows=14.00 loops=23)
+                     Storage: Memory  Maximum Storage: 18kB
+                     Buffers: shared hit=1354
+                     ->  Nested Loop (actual time=0.018..7.824 rows=14.00 loops=1)
+                           Join Filter: (c.id_categorie = p.id_categorie)
+                           Rows Removed by Join Filter: 223
+                           Buffers: shared hit=1354
+                           ->  Seq Scan on produse p (actual time=0.009..7.786 rows=36.00 loops=1)
+                                 Filter: activ
+                                 Rows Removed by Filter: 50001
+                                 Buffers: shared hit=1353
+                           ->  Materialize (actual time=0.000..0.001 rows=6.58 loops=36)
+                                 Storage: Memory  Maximum Storage: 17kB
+                                 Buffers: shared hit=1
+                                 ->  Seq Scan on categorii c (actual time=0.004..0.007 rows=8.00 loops=1)
+                                       Filter: ((id_categorie = 1) OR (id_parinte = 1))
+                                       Rows Removed by Filter: 21
+                                       Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=62 read=3
+ Planning Time: 2.709 ms
+ Execution Time: 7.948 ms
+(34 rows)
+
+######## T5. Contul meu › Comenzile mele: istoricul unui client (routes/client.js) ########
+                                                 QUERY PLAN                                                 
+------------------------------------------------------------------------------------------------------------
+ Sort (actual time=20.563..20.566 rows=30.00 loops=1)
+   Sort Key: c.data_comanda DESC
+   Sort Method: quicksort  Memory: 26kB
+   Buffers: shared hit=5279 read=2
+   InitPlan 1
+     ->  Index Scan using utilizatori_email_key on utilizatori (actual time=0.130..0.131 rows=1.00 loops=1)
+           Index Cond: ((email)::text = 'client2500@volum.techguard.ro'::text)
+           Index Searches: 1
+           Buffers: shared hit=1 read=2
+   ->  Seq Scan on comenzi c (actual time=7.040..20.546 rows=30.00 loops=1)
+         Filter: (id_utilizator = (InitPlan 1).col1)
+         Rows Removed by Filter: 149980
+         Buffers: shared hit=5279 read=2
+ Planning:
+   Buffers: shared hit=54
+ Planning Time: 2.146 ms
+ Execution Time: 20.611 ms
+(17 rows)
+
+######## T6. Bara LIVE: comenzile din ultimele 7 zile (routes/public.js /api/live) ########
+                                                           QUERY PLAN                                                           
+--------------------------------------------------------------------------------------------------------------------------------
+ Aggregate (actual time=13.470..13.471 rows=1.00 loops=1)
+   Buffers: shared hit=5278
+   ->  Seq Scan on comenzi (actual time=1.058..13.390 rows=1415.00 loops=1)
+         Filter: (((status)::text <> 'anulata'::text) AND (data_comanda >= '2026-12-07 00:00:00'::timestamp without time zone))
+         Rows Removed by Filter: 148595
+         Buffers: shared hit=5278
+ Planning:
+   Buffers: shared hit=10
+ Planning Time: 0.111 ms
+ Execution Time: 13.494 ms
+(10 rows)
+
+######## T7. „Activitate recentă”: ultimele 10 comenzi + primul produs (JOIN LATERAL) ########
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=744.418..744.421 rows=10.00 loops=1)
+   Buffers: shared hit=584874 read=1003 written=32
+   ->  Sort (actual time=744.417..744.419 rows=10.00 loops=1)
+         Sort Key: c.data_comanda DESC
+         Sort Method: top-N heapsort  Memory: 26kB
+         Buffers: shared hit=584874 read=1003 written=32
+         ->  Nested Loop (actual time=0.214..725.914 rows=141059.00 loops=1)
+               Buffers: shared hit=584874 read=1003 written=32
+               ->  Nested Loop (actual time=0.198..678.353 rows=141059.00 loops=1)
+                     Buffers: shared hit=584766 read=1003 written=32
+                     ->  Nested Loop (actual time=0.085..111.014 rows=141059.00 loops=1)
+                           Buffers: shared hit=20296
+                           ->  Seq Scan on comenzi c (actual time=0.012..40.309 rows=141059.00 loops=1)
+                                 Filter: ((status)::text <> 'anulata'::text)
+                                 Rows Removed by Filter: 8951
+                                 Buffers: shared hit=5278
+                           ->  Memoize (actual time=0.000..0.000 rows=1.00 loops=141059)
+                                 Cache Key: c.id_utilizator
+                                 Cache Mode: logical
+                                 Hits: 136053  Misses: 5006  Evictions: 0  Overflows: 0  Memory Usage: 550kB
+                                 Buffers: shared hit=15018
+                                 ->  Index Scan using utilizatori_pkey on utilizatori u (actual time=0.001..0.001 rows=1.00 loops=5006)
+                                       Index Cond: (id_utilizator = c.id_utilizator)
+                                       Index Searches: 5006
+                                       Buffers: shared hit=15018
+                     ->  Limit (actual time=0.004..0.004 rows=1.00 loops=141059)
+                           Buffers: shared hit=564470 read=1003 written=32
+                           ->  Sort (actual time=0.004..0.004 rows=1.00 loops=141059)
+                                 Sort Key: d.pret_unitar DESC
+                                 Sort Method: top-N heapsort  Memory: 25kB
+                                 Buffers: shared hit=564470 read=1003 written=32
+                                 ->  Index Scan using detalii_comanda_pkey on detalii_comanda d (actual time=0.002..0.003 rows=2.43 loops=141059)
+                                       Index Cond: (id_comanda = c.id_comanda)
+                                       Index Searches: 141059
+                                       Buffers: shared hit=564467 read=1003 written=32
+               ->  Memoize (actual time=0.000..0.000 rows=1.00 loops=141059)
+                     Cache Key: d.id_produs
+                     Cache Mode: logical
+                     Hits: 141023  Misses: 36  Evictions: 0  Overflows: 0  Memory Usage: 6kB
+                     Buffers: shared hit=108
+                     ->  Index Scan using produse_pkey on produse p (actual time=0.001..0.001 rows=1.00 loops=36)
+                           Index Cond: (id_produs = d.id_produs)
+                           Index Searches: 36
+                           Buffers: shared hit=108
+ Planning:
+   Buffers: shared hit=58
+ Planning Time: 2.227 ms
+ Execution Time: 744.618 ms
+(48 rows)
+
+######## T8. Pagina produsului: de câte ori a fost vândut (routes/public.js /api/stoc/:id) ########
+                                            QUERY PLAN                                             
+---------------------------------------------------------------------------------------------------
+ Aggregate (actual time=45.438..45.441 rows=1.00 loops=1)
+   Buffers: shared hit=7602
+   ->  Hash Join (actual time=18.125..44.982 rows=9930.00 loops=1)
+         Hash Cond: (c.id_comanda = d.id_comanda)
+         Buffers: shared hit=7602
+         ->  Seq Scan on comenzi c (actual time=0.014..16.013 rows=141059.00 loops=1)
+               Filter: ((status)::text <> 'anulata'::text)
+               Rows Removed by Filter: 8951
+               Buffers: shared hit=5278
+         ->  Hash (actual time=18.049..18.050 rows=10609.00 loops=1)
+               Buckets: 16384  Batches: 1  Memory Usage: 543kB
+               Buffers: shared hit=2324
+               ->  Seq Scan on detalii_comanda d (actual time=0.013..16.849 rows=10609.00 loops=1)
+                     Filter: (id_produs = 30)
+                     Rows Removed by Filter: 354186
+                     Buffers: shared hit=2324
+ Planning:
+   Buffers: shared hit=27
+ Planning Time: 0.674 ms
+ Execution Time: 45.583 ms
+(20 rows)
+
+######## T8b. Aceeași informație, interogare RESCRISĂ: toate vânzările MINUS cele anulate (NOT EXISTS) ########
+                                            QUERY PLAN                                             
+---------------------------------------------------------------------------------------------------
+ Aggregate (actual time=37.303..37.304 rows=1.00 loops=1)
+   Buffers: shared hit=7602
+   ->  Hash Right Anti Join (actual time=35.919..36.854 rows=9930.00 loops=1)
+         Hash Cond: (c.id_comanda = d.id_comanda)
+         Buffers: shared hit=7602
+         ->  Seq Scan on comenzi c (actual time=0.029..12.434 rows=8951.00 loops=1)
+               Filter: ((status)::text = 'anulata'::text)
+               Rows Removed by Filter: 141059
+               Buffers: shared hit=5278
+         ->  Hash (actual time=22.110..22.111 rows=10609.00 loops=1)
+               Buckets: 16384  Batches: 1  Memory Usage: 543kB
+               Buffers: shared hit=2324
+               ->  Seq Scan on detalii_comanda d (actual time=0.013..20.612 rows=10609.00 loops=1)
+                     Filter: (id_produs = 30)
+                     Rows Removed by Filter: 354186
+                     Buffers: shared hit=2324
+ Planning:
+   Buffers: shared hit=17
+ Planning Time: 0.270 ms
+ Execution Time: 37.412 ms
+(20 rows)
+
+######## T9. Admin › Stocuri: istoricul unui produs, cele mai noi 100 (routes/admin.js) ########
+                                        QUERY PLAN                                        
+------------------------------------------------------------------------------------------
+ Limit (actual time=27.575..27.594 rows=100.00 loops=1)
+   Buffers: shared hit=3910
+   ->  Sort (actual time=27.574..27.586 rows=100.00 loops=1)
+         Sort Key: data_miscare DESC, id_miscare DESC
+         Sort Method: top-N heapsort  Memory: 48kB
+         Buffers: shared hit=3910
+         ->  Seq Scan on miscari_stoc ms (actual time=0.014..26.508 rows=9955.00 loops=1)
+               Filter: (id_produs = 30)
+               Rows Removed by Filter: 333913
+               Buffers: shared hit=3910
+ Planning:
+   Buffers: shared hit=54
+ Planning Time: 1.485 ms
+ Execution Time: 27.616 ms
+(14 rows)
+
+######## T10. Admin › Comenzi: filtru „plasată”, cele mai noi (routes/admin.js) ########
+                                    QUERY PLAN                                     
+-----------------------------------------------------------------------------------
+ Limit (actual time=12.661..12.665 rows=25.00 loops=1)
+   Buffers: shared hit=5278
+   ->  Sort (actual time=12.660..12.662 rows=25.00 loops=1)
+         Sort Key: data_comanda DESC
+         Sort Method: top-N heapsort  Memory: 27kB
+         Buffers: shared hit=5278
+         ->  Seq Scan on comenzi c (actual time=0.010..12.590 rows=346.00 loops=1)
+               Filter: ((status)::text = 'plasata'::text)
+               Rows Removed by Filter: 149664
+               Buffers: shared hit=5278
+ Planning Time: 0.077 ms
+ Execution Time: 12.683 ms
+(12 rows)
+
+######## T11. Prima pagină: cele mai vândute 8 produse (routes/public.js) ########
+                                                         QUERY PLAN                                                          
+-----------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=787.855..787.860 rows=8.00 loops=1)
+   Buffers: shared hit=1462860, temp read=2480 written=2487
+   ->  Sort (actual time=787.855..787.858 rows=8.00 loops=1)
+         Sort Key: (sum(dc.cantitate)) DESC, p.nume
+         Sort Method: top-N heapsort  Memory: 26kB
+         Buffers: shared hit=1462860, temp read=2480 written=2487
+         ->  GroupAggregate (actual time=727.162..787.809 rows=36.00 loops=1)
+               Group Key: p.id_produs
+               Buffers: shared hit=1462857, temp read=2480 written=2487
+               ->  Sort (actual time=725.921..758.851 rows=342964.00 loops=1)
+                     Sort Key: p.id_produs
+                     Sort Method: external merge  Disk: 19840kB
+                     Buffers: shared hit=1462857, temp read=2480 written=2487
+                     ->  Nested Loop (actual time=8.042..630.151 rows=342964.00 loops=1)
+                           Buffers: shared hit=1462857
+                           ->  Hash Join (actual time=8.010..105.276 rows=364795.00 loops=1)
+                                 Hash Cond: (dc.id_produs = p.id_produs)
+                                 Buffers: shared hit=3677
+                                 ->  Seq Scan on detalii_comanda dc (actual time=0.009..16.409 rows=364795.00 loops=1)
+                                       Buffers: shared hit=2324
+                                 ->  Hash (actual time=7.990..7.991 rows=36.00 loops=1)
+                                       Buckets: 1024  Batches: 1  Memory Usage: 11kB
+                                       Buffers: shared hit=1353
+                                       ->  Seq Scan on produse p (actual time=0.005..7.983 rows=36.00 loops=1)
+                                             Filter: activ
+                                             Rows Removed by Filter: 50001
+                                             Buffers: shared hit=1353
+                           ->  Index Scan using comenzi_pkey on comenzi co (actual time=0.001..0.001 rows=0.94 loops=364795)
+                                 Index Cond: (id_comanda = dc.id_comanda)
+                                 Filter: ((status)::text <> 'anulata'::text)
+                                 Rows Removed by Filter: 0
+                                 Index Searches: 364795
+                                 Buffers: shared hit=1459180
+ Planning:
+   Buffers: shared hit=33
+ Planning Time: 0.338 ms
+ Execution Time: 797.969 ms
+(37 rows)
+
+######## T11b. Cele mai vândute 8 produse, citite din VIEW-ul MATERIALIZAT mv_vanzari_produse ########
+(view-ul există doar după 05_indecsi.sql – înainte, testul dă eroare, e normal)
+psql:06_teste_performanta.sql:117: ERROR:  relation "mv_vanzari_produse" does not exist
+LINE 3: FROM mv_vanzari_produse v
+             ^
+######## T12. Cererile de service ale unui client (routes/client.js) ########
+                                                 QUERY PLAN                                                 
+------------------------------------------------------------------------------------------------------------
+ Sort (actual time=0.423..0.423 rows=1.00 loops=1)
+   Sort Key: cs.data_cerere DESC
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=67
+   InitPlan 1
+     ->  Index Scan using utilizatori_email_key on utilizatori (actual time=0.020..0.020 rows=1.00 loops=1)
+           Index Cond: ((email)::text = 'client2500@volum.techguard.ro'::text)
+           Index Searches: 1
+           Buffers: shared hit=3
+   ->  Seq Scan on cereri_service cs (actual time=0.310..0.418 rows=1.00 loops=1)
+         Filter: (id_client = (InitPlan 1).col1)
+         Rows Removed by Filter: 3007
+         Buffers: shared hit=67
+ Planning:
+   Buffers: shared hit=46
+ Planning Time: 1.878 ms
+ Execution Time: 0.441 ms
+(17 rows)
+
+######## T13. Ștergerea unei comenzi: verificarea cheii străine miscari_stoc.id_comanda ########
+(într-o tranzacție anulată cu ROLLBACK – nu se șterge nimic de fapt)
+BEGIN
+SET
+DELETE 2
+DELETE 2
+                                         QUERY PLAN                                          
+---------------------------------------------------------------------------------------------
+ Delete on comenzi (actual time=1.084..1.084 rows=0.00 loops=1)
+   Buffers: shared hit=11 read=1
+   ->  Index Scan using comenzi_pkey on comenzi (actual time=0.013..0.015 rows=1.00 loops=1)
+         Index Cond: (id_comanda = 57029)
+         Index Searches: 1
+         Buffers: shared hit=4
+ Planning Time: 0.082 ms
+ Trigger for constraint detalii_comanda_id_comanda_fkey: time=0.225 calls=1
+ Trigger for constraint miscari_stoc_id_comanda_fkey: time=20.987 calls=1
+ Execution Time: 22.347 ms
+(10 rows)
+
+ROLLBACK

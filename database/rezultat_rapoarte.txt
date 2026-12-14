@@ -1,0 +1,24 @@
+SET
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+=== Exemplu: vânzările din ultimele 6 luni ===
+    luna    | nr_comenzi | venit_total | valoare_medie_comanda 
+------------+------------+-------------+-----------------------
+ 2026-12-01 |       3984 | 15024452.33 |               3771.20
+ 2026-11-01 |      11667 | 44240504.65 |               3791.93
+ 2026-10-01 |      11334 | 42804501.39 |               3776.65
+ 2026-09-01 |      10518 | 40245948.06 |               3826.39
+ 2026-08-01 |      10319 | 39800961.14 |               3857.06
+ 2026-07-01 |       9836 | 37020345.23 |               3763.76
+(6 rows)
+

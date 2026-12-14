@@ -47,12 +47,6 @@
   </table>
 </div>
 
-<% if (nrPagini > 1) { %>
-  <div class="pagination">
-    <% for (let i = 1; i <= nrPagini; i++) { %>
-      <a href="?<%= new URLSearchParams({ ...f, pagina: i }).toString() %>" class="<%= i === pagina ? 'active' : '' %>"><%= i %></a>
-    <% } %>
-  </div>
-<% } %>
+<%- include('_paginare') %>
 
 <%- include('_footer') %>

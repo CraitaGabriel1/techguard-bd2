@@ -1,0 +1,94 @@
+SET
+Timing is on.
+CREATE EXTENSION
+Time: 200.574 ms
+CREATE INDEX
+Time: 30.928 ms
+CREATE INDEX
+Time: 3.785 ms
+CREATE INDEX
+Time: 50.292 ms
+CREATE INDEX
+Time: 54.909 ms
+CREATE INDEX
+Time: 52.929 ms
+CREATE INDEX
+Time: 46.128 ms
+CREATE INDEX
+Time: 332.949 ms
+CREATE INDEX
+Time: 167.994 ms
+CREATE INDEX
+Time: 154.738 ms
+CREATE INDEX
+Time: 91.723 ms
+CREATE INDEX
+Time: 243.519 ms
+CREATE INDEX
+Time: 66.266 ms
+CREATE INDEX
+Time: 296.198 ms
+CREATE INDEX
+Time: 341.542 ms
+CREATE INDEX
+Time: 246.899 ms
+CREATE INDEX
+Time: 148.162 ms
+CREATE INDEX
+Time: 54.194 ms
+CREATE INDEX
+Time: 2.973 ms
+CREATE INDEX
+Time: 3.402 ms
+CREATE INDEX
+Time: 3.806 ms
+CREATE INDEX
+Time: 3.329 ms
+CREATE INDEX
+Time: 2.922 ms
+CREATE INDEX
+Time: 2.461 ms
+CREATE INDEX
+Time: 1.737 ms
+SELECT 36
+Time: 597.237 ms
+CREATE INDEX
+Time: 2.668 ms
+CREATE INDEX
+Time: 1.991 ms
+REFRESH MATERIALIZED VIEW
+Time: 721.786 ms
+ANALYZE
+Time: 1495.918 ms (00:01.496)
+=== Indecșii creați (fără cei automați ai cheilor primare) ===
+       tabel        |            index            | dimensiune 
+--------------------+-----------------------------+------------
+ categorii          | idx_categorii_parinte       | 16 kB
+ cereri_service     | idx_cereri_angajat          | 40 kB
+ cereri_service     | idx_cereri_client_data      | 112 kB
+ cereri_service     | idx_cereri_serviciu         | 40 kB
+ cereri_service     | idx_cereri_status_data      | 112 kB
+ comenzi            | idx_comenzi_anulate         | 216 kB
+ comenzi            | idx_comenzi_client_data     | 4640 kB
+ comenzi            | idx_comenzi_data            | 3312 kB
+ comenzi            | idx_comenzi_status_data     | 4648 kB
+ cos_produse        | idx_cos_produse_produs      | 16 kB
+ detalii_comanda    | idx_detalii_produs          | 11 MB
+ istoric_service    | idx_istoric_cerere          | 16 kB
+ miscari_stoc       | idx_miscari_comanda         | 5536 kB
+ miscari_stoc       | idx_miscari_data            | 10 MB
+ miscari_stoc       | idx_miscari_produs_data     | 13 MB
+ miscari_stoc       | idx_miscari_utilizator      | 16 kB
+ mv_vanzari_produse | idx_mv_vanzari_bucati       | 16 kB
+ mv_vanzari_produse | idx_mv_vanzari_produse      | 16 kB
+ produse            | idx_produse_activ_categorie | 16 kB
+ produse            | idx_produse_active          | 16 kB
+ produse            | idx_produse_categorie       | 368 kB
+ produse            | idx_produse_cod_trgm        | 1232 kB
+ produse            | idx_produse_marca           | 368 kB
+ produse            | idx_produse_nume_trgm       | 4176 kB
+ utilizatori        | idx_utilizatori_email_lower | 264 kB
+ utilizatori        | idx_utilizatori_rol         | 56 kB
+(26 rows)
+
+Time: 24.677 ms

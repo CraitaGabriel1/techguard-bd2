@@ -1,0 +1,107 @@
+{
+  "eticheta": "dupa",
+  "data": "2026-12-14T06:33:43.513Z",
+  "conexiuni": 20,
+  "durata_s": 10,
+  "rezultate": [
+    {
+      "scenariu": "Prima pagină",
+      "cale": "/",
+      "cereri_pe_secunda": 193,
+      "latenta_medie_ms": 102.6,
+      "latenta_p97_ms": 154,
+      "total_cereri": 1934,
+      "erori": 0
+    },
+    {
+      "scenariu": "Catalog: Componente PC",
+      "cale": "/categorie/componente-pc",
+      "cereri_pe_secunda": 259,
+      "latenta_medie_ms": 76.3,
+      "latenta_p97_ms": 115,
+      "total_cereri": 2591,
+      "erori": 0
+    },
+    {
+      "scenariu": "Căutare „rtx” (pagina)",
+      "cale": "/produse?q=rtx",
+      "cereri_pe_secunda": 303,
+      "latenta_medie_ms": 65.4,
+      "latenta_p97_ms": 93,
+      "total_cereri": 3028,
+      "erori": 0
+    },
+    {
+      "scenariu": "Căutare live (API)",
+      "cale": "/api/cautare?q=rtx",
+      "cereri_pe_secunda": 1973,
+      "latenta_medie_ms": 9.6,
+      "latenta_p97_ms": 17,
+      "total_cereri": 19726,
+      "erori": 0
+    },
+    {
+      "scenariu": "Pagina unui produs",
+      "cale": "/produs/30",
+      "cereri_pe_secunda": 615,
+      "latenta_medie_ms": 32,
+      "latenta_p97_ms": 50,
+      "total_cereri": 6148,
+      "erori": 0
+    },
+    {
+      "scenariu": "Stoc live produs (API)",
+      "cale": "/api/stoc/30",
+      "cereri_pe_secunda": 578,
+      "latenta_medie_ms": 34.1,
+      "latenta_p97_ms": 64,
+      "total_cereri": 5776,
+      "erori": 0
+    },
+    {
+      "scenariu": "Bara LIVE (API)",
+      "cale": "/api/live",
+      "cereri_pe_secunda": 315,
+      "latenta_medie_ms": 63.1,
+      "latenta_p97_ms": 109,
+      "total_cereri": 3150,
+      "erori": 0
+    },
+    {
+      "scenariu": "Activitate recentă (API)",
+      "cale": "/api/activitate",
+      "cereri_pe_secunda": 1700,
+      "latenta_medie_ms": 11.3,
+      "latenta_p97_ms": 20,
+      "total_cereri": 16995,
+      "erori": 0
+    },
+    {
+      "scenariu": "Client: Comenzile mele",
+      "cale": "/cont/comenzi",
+      "cereri_pe_secunda": 244,
+      "latenta_medie_ms": 81.1,
+      "latenta_p97_ms": 119,
+      "total_cereri": 2438,
+      "erori": 0
+    },
+    {
+      "scenariu": "Admin: Panou principal",
+      "cale": "/admin",
+      "cereri_pe_secunda": 303,
+      "latenta_medie_ms": 65.2,
+      "latenta_p97_ms": 97,
+      "total_cereri": 3030,
+      "erori": 0
+    },
+    {
+      "scenariu": "Admin: Comenzi „plasate”",
+      "cale": "/admin/comenzi?status=plasata",
+      "cereri_pe_secunda": 228,
+      "latenta_medie_ms": 86.8,
+      "latenta_p97_ms": 125,
+      "total_cereri": 2279,
+      "erori": 0
+    }
+  ]
+}

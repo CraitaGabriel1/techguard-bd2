@@ -1,7 +1,7 @@
 <%- include('_header') %>
 
 <div class="page-head">
-  <h1 class="page-title">Utilizatori <span class="muted count"><%= utilizatori.length %></span></h1>
+  <h1 class="page-title">Utilizatori <span class="muted count"><%= total.toLocaleString('ro-RO') %></span></h1>
   <a href="/admin/utilizatori/nou" class="btn-accent">+ Utilizator nou</a>
 </div>
 
@@ -41,5 +41,7 @@
     </tbody>
   </table>
 </div>
+
+<%- include('_paginare') %>
 
 <%- include('_footer') %>

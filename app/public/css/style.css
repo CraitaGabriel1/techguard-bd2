@@ -345,30 +345,34 @@ input:disabled { opacity: .6; }
 .inline-form select { max-width: 260px; }
 
 /* =====================================================================
-   PANOUL DE ADMINISTRARE – temă deschisă, cu meniu lateral
+   PANOUL DE ADMINISTRARE – aceeași temă întunecată ca magazinul
+   (aceleași culori, carduri, butoane și animații → un singur „brand”)
    ===================================================================== */
-body.admin {
-  --bg: #f4f6fb; --surface: #ffffff; --surface-2: #f0f2f7; --border: #e2e6ef;
-  --text: #151a26; --muted: #6b7489;
-}
-.admin-layout { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
-.sidebar { background: #0f1218; color: #eef1f7; padding: 24px 16px; display: flex; flex-direction: column; gap: 6px;
-           position: sticky; top: 0; height: 100vh; }
+.admin-layout { display: grid; grid-template-columns: 256px 1fr; min-height: 100vh; }
+.sidebar { background: linear-gradient(180deg, #10131b 0%, #0b0d12 100%); border-right: 1px solid var(--border);
+           padding: 22px 14px; display: flex; flex-direction: column; gap: 6px;
+           position: sticky; top: 0; height: 100vh; overflow-y: auto; }
 .sidebar .logo { font-size: 22px; padding: 0 8px; }
-.sidebar > .muted { padding: 0 8px; color: #8b93a7; }
+.sidebar > .muted { padding: 0 10px; font-size: 12px; letter-spacing: .4px; }
 .sidebar nav { display: flex; flex-direction: column; gap: 2px; margin-top: 18px; flex: 1; }
-.sidebar nav a { padding: 10px 12px; border-radius: 10px; color: #c4cad8; font-size: 14px; }
-.sidebar nav a:hover { background: #1a1e28; color: #fff; }
-.sidebar nav a.active { background: var(--accent); color: #fff; font-weight: 600; }
-.nav-group { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #6b7489; padding: 16px 12px 6px; }
-.sidebar-user { border-top: 1px solid #262b38; padding: 14px 8px 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
-.sidebar-user a, .sidebar-user .link-btn { color: #8b93a7; font-size: 13px; }
-.sidebar-user a:hover { color: #fff; }
-.admin-main { padding: 8px 32px 48px; min-width: 0; }
-body.admin .card:hover { transform: none; border-color: var(--border); }
-body.admin .card { box-shadow: 0 1px 3px rgba(20, 30, 60, .06); }
-body.admin a.stat:hover { border-color: var(--accent); }
-body.admin .table tr:hover td { background: #f8f9fc; }
+.sidebar nav a { position: relative; padding: 10px 12px; border-radius: 10px; color: #c4cad8; font-size: 14px;
+                 transition: background .2s, color .2s, padding-left .2s; }
+.sidebar nav a:hover { background: var(--surface-2); color: #fff; padding-left: 16px; }
+.sidebar nav a.active { background: color-mix(in srgb, var(--accent) 16%, transparent); color: #fff; font-weight: 600;
+                        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); }
+.sidebar nav a.active::before { content: ''; position: absolute; left: -14px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0;
+                                background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+.nav-group { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #5d6478; padding: 16px 12px 6px; }
+.sidebar-user { border-top: 1px solid var(--border); padding: 14px 8px 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.sidebar-user a, .sidebar-user .link-btn { color: var(--muted); font-size: 13px; }
+.sidebar-user a:hover, .sidebar-user .link-btn:hover { color: var(--accent); }
+.admin-main { padding: 8px 32px 48px; min-width: 0;
+              background: radial-gradient(900px 420px at 100% -10%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%); }
+body.admin .card:hover { transform: none; }
+body.admin a.card:hover, body.admin a.stat:hover { border-color: var(--accent); transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(0,0,0,.4), 0 0 20px color-mix(in srgb, var(--accent) 18%, transparent); }
+body.admin .table tr:hover td { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+body.admin .stat b { font-variant-numeric: tabular-nums; }
 
 /* ---------- Telefon / ecrane mici ---------- */
 @media (max-width: 900px) {
@@ -525,7 +529,7 @@ body.admin .table tr:hover td { background: #f8f9fc; }
 .live-badge .live-dot { background: #ff4d5e; }
 .live-updated { font-weight: 500; font-size: 13px; }
 .stat.flash-update { animation: stat-flash 1.2s ease; }
-@keyframes stat-flash { 0% { box-shadow: 0 0 0 2px var(--accent), 0 0 24px color-mix(in srgb, var(--accent) 50%, transparent); } 100% { box-shadow: 0 1px 3px rgba(20,30,60,.06); } }
+@keyframes stat-flash { 0% { box-shadow: 0 0 0 2px var(--accent), 0 0 24px color-mix(in srgb, var(--accent) 50%, transparent); } 100% { box-shadow: none; } }
 tr.row-new td { animation: row-in 2.4s ease; }
 @keyframes row-in { 0% { background: color-mix(in srgb, var(--accent) 30%, transparent); opacity: 0; } 15% { opacity: 1; } 100% { background: transparent; } }
 @media (max-width: 900px) { .activity { left: 10px; right: 10px; width: auto; } .live-text { min-width: 0; } }
@@ -780,3 +784,91 @@ a.service-item { transition: border-color .2s, transform .2s, background .2s; }
 a.service-item:hover { border-color: var(--accent); transform: translateX(6px); }
 
 [hidden] { display: none !important; }
+
+/* =====================================================================
+   ETAPA 5–6 – RAPOARTE + DESIGN UNIFICAT
+   Aceleași „reguli de mișcare” peste tot: elementele apar urcând ușor
+   (reveal), graficele „cresc” când intră în ecran, butoanele strălucesc
+   turcoaz la hover. Duratele și curba de animație sunt variabile comune.
+   ===================================================================== */
+:root { --ease: cubic-bezier(.2, .7, .2, 1); --t-fast: .2s; --t-med: .45s; --t-slow: .9s; }
+
+.lead-text { margin: -6px 0 18px; max-width: 900px; }
+.lead-text code { background: var(--surface-2); padding: 1px 6px; border-radius: 6px; }
+.inline-label { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.inline-label input { width: auto; }
+.quick-ranges { display: inline-flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+.quick-ranges .pill { font-size: 12px; padding: 6px 10px; }
+.table-scroll { overflow-x: auto; }
+
+/* Paginare compactă: ‹ 1 … 5 6 7 … 6.000 › */
+.pagination { flex-wrap: wrap; align-items: center; }
+.pagination a { transition: background var(--t-fast), border-color var(--t-fast), transform var(--t-fast); }
+.pagination a:hover { transform: translateY(-1px); }
+.pagination .gap { color: var(--muted); padding: 0 4px; }
+
+/* Lista rapoartelor */
+.report-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.report-card { padding: 22px; display: flex; flex-direction: column; gap: 8px; min-height: 190px; position: relative; overflow: hidden; }
+.report-card::after { content: ''; position: absolute; width: 180px; height: 180px; right: -70px; top: -70px; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%);
+  opacity: .5; transition: opacity var(--t-med), transform var(--t-med) var(--ease); }
+.report-card:hover::after { opacity: 1; transform: scale(1.25); }
+.report-card h3 { font-size: 18px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.report-card p { flex: 1; }
+.report-icon { font-size: 28px; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+.report-formats { display: flex; gap: 6px; }
+.report-formats i { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .4px; padding: 3px 8px; border-radius: 6px;
+  background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+.report-card:hover .report-formats i { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.export-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.export-buttons a.loading { opacity: .6; pointer-events: none; }
+
+/* Grafice HTML (coloane verticale și bare orizontale) – cresc când apar */
+.chart-card { padding: 20px 22px; margin-bottom: 16px; }
+.chart-card h3 { font-size: 15px; margin-bottom: 14px; }
+.chart-cols { display: flex; align-items: flex-end; gap: 8px; height: 220px; padding-top: 18px; border-bottom: 1px solid var(--border); }
+.chart-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; min-width: 0; position: relative; }
+.chart-col i { display: block; width: 72%; max-width: 46px; height: 0; border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(180deg, var(--accent-2), var(--accent)); box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 30%, transparent);
+  transition: height var(--t-slow) var(--ease) var(--delay, 0ms), filter var(--t-fast); }
+.chart-col:hover i { filter: brightness(1.25); }
+.chart-col .chart-val { font-size: 11px; color: var(--muted); white-space: nowrap; opacity: 0; transition: opacity var(--t-med) var(--delay, 0ms); }
+.chart-col .chart-label { position: absolute; bottom: -22px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.chart-cols + * { margin-top: 26px; }
+.chart-card.visible .chart-col i, .chart-card:not(.reveal) .chart-col i { height: max(2px, calc(var(--h) - 22px)); }
+.chart-card.visible .chart-val, .chart-card:not(.reveal) .chart-val { opacity: 1; }
+.chart-card:has(.chart-cols) { padding-bottom: 36px; }
+.chart-bars { display: flex; flex-direction: column; gap: 9px; }
+.chart-bar { display: grid; grid-template-columns: minmax(140px, 30%) 1fr 130px; align-items: center; gap: 12px; font-size: 13px; }
+.chart-bar .chart-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chart-bar .chart-val { color: var(--muted); font-variant-numeric: tabular-nums; }
+.chart-track { height: 12px; border-radius: 6px; background: var(--surface-2); overflow: hidden; }
+.chart-track i { display: block; height: 100%; width: 0; border-radius: 6px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2)); box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 35%, transparent);
+  transition: width var(--t-slow) var(--ease) var(--delay, 0ms); }
+.chart-card.visible .chart-track i, .chart-card:not(.reveal) .chart-track i { width: var(--w); }
+
+/* Formulare și filtre în admin, în același stil ca filtrele magazinului */
+body.admin .toolbar { align-items: center; }
+body.admin input[type="date"] { color-scheme: dark; }
+body.admin select, body.admin input { transition: border-color var(--t-fast), box-shadow var(--t-fast); }
+body.admin select:focus, body.admin input:focus, body.admin textarea:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+
+/* Butoanele secundare primesc aceeași strălucire ca cele principale */
+.btn-ghost:hover { box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 22%, transparent); color: #fff; }
+
+@media (max-width: 900px) {
+  .chart-bar { grid-template-columns: 110px 1fr 90px; }
+  .quick-ranges { margin-left: 0; }
+  .sidebar nav a.active::before { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chart-col i { height: max(2px, calc(var(--h) - 22px)); } .chart-track i { width: var(--w); } .chart-col .chart-val { opacity: 1; }
+}
+
+/* Cifrele mari (ex. 393.472.723,91 lei) se micșorează ca să încapă în casetă */
+.stats { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.stat { min-width: 0; }
+.stat b { font-size: clamp(17px, 1.55vw, 24px); white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }

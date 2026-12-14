@@ -8,6 +8,7 @@ const bcrypt = require('bcryptjs');
 const db = require('../db');
 const { necesitaRol } = require('../middleware/auth');
 const op = require('../lib/operatii');
+const perf = require('../lib/performanta');
 
 const router = express.Router();
 const doarAdmin = necesitaRol('Administrator');
@@ -15,7 +16,18 @@ const doarAdmin = necesitaRol('Administrator');
 // Tot panoul este accesibil doar personalului
 router.use(necesitaRol('Angajat', 'Administrator'));
 
+// Etapa 5 – rapoartele (PDF / CSV / Excel) au rutele lor în routes/rapoarte.js
+router.use('/rapoarte', require('./rapoarte'));
+
 const flash = (req, tip, text) => { req.session.flash = { tip, text }; };
+
+// Etapa 4 – paginare: listele mari (150.000 de comenzi!) se afișează câte
+// PE_PAGINA rânduri, cu LIMIT / OFFSET, nu toate deodată.
+const PE_PAGINA = 25;
+const paginare = (req) => {
+  const pagina = Math.max(1, parseInt(req.query.pagina) || 1);
+  return { pagina, offset: (pagina - 1) * PE_PAGINA };
+};
 
 // Codul 23503 = încălcarea unei chei străine (rândul e folosit în alt tabel)
 // Codul 23505 = valoare duplicat într-o coloană UNIQUE
@@ -27,18 +39,25 @@ function mesajEroareBD(err) {
 }
 
 // ======================= PANOU PRINCIPAL ============================
+// Statisticile panoului (folosite și de pagină, și de actualizarea LIVE la 5 s).
+// Fiecare subinterogare folosește un index din 05_indecsi.sql (ex. idx_comenzi_data
+// pentru vânzările lunii, idx_comenzi_status_data pentru comenzile de procesat).
+async function statisticiPanou() {
+  return (await db.query(`
+    SELECT
+      (SELECT COUNT(*) FROM produse WHERE activ)                                   AS produse_active,
+      (SELECT COUNT(*) FROM produse WHERE activ AND stoc <= 5)                     AS stoc_redus,
+      (SELECT COUNT(*) FROM comenzi WHERE status IN ('plasata', 'procesata'))      AS comenzi_de_procesat,
+      (SELECT COALESCE(SUM(total), 0) FROM comenzi WHERE status <> 'anulata'
+          AND data_comanda >= date_trunc('month', NOW()))                          AS vanzari_luna,
+      (SELECT COUNT(*) FROM cereri_service WHERE status IN ('inregistrata', 'in_lucru')) AS service_deschise,
+      (SELECT COUNT(*) FROM utilizatori
+          WHERE id_rol = (SELECT id_rol FROM roluri WHERE nume_rol = 'Client'))   AS clienti`)).rows[0];
+}
+
 router.get('/', async (req, res, next) => {
   try {
-    const stat = (await db.query(`
-      SELECT
-        (SELECT COUNT(*) FROM produse WHERE activ)                                   AS produse_active,
-        (SELECT COUNT(*) FROM produse WHERE activ AND stoc <= 5)                     AS stoc_redus,
-        (SELECT COUNT(*) FROM comenzi WHERE status IN ('plasata', 'procesata'))      AS comenzi_de_procesat,
-        (SELECT COALESCE(SUM(total), 0) FROM comenzi WHERE status <> 'anulata'
-            AND data_comanda >= date_trunc('month', NOW()))                          AS vanzari_luna,
-        (SELECT COUNT(*) FROM cereri_service WHERE status IN ('inregistrata', 'in_lucru')) AS service_deschise,
-        (SELECT COUNT(*) FROM utilizatori u JOIN roluri r ON r.id_rol = u.id_rol
-            WHERE r.nume_rol = 'Client')                                             AS clienti`)).rows[0];
+    const stat = await statisticiPanou();
 
     const ultimeleComenzi = (await db.query(`
       SELECT c.id_comanda, c.numar_comanda, c.data_comanda, c.status, c.total,
@@ -56,16 +75,7 @@ router.get('/', async (req, res, next) => {
 // Date pentru panoul principal, actualizate automat la câteva secunde (JSON)
 router.get('/api/live', async (req, res, next) => {
   try {
-    const stat = (await db.query(`
-      SELECT
-        (SELECT COUNT(*) FROM produse WHERE activ)                                   AS produse_active,
-        (SELECT COUNT(*) FROM produse WHERE activ AND stoc <= 5)                     AS stoc_redus,
-        (SELECT COUNT(*) FROM comenzi WHERE status IN ('plasata', 'procesata'))      AS comenzi_de_procesat,
-        (SELECT COALESCE(SUM(total), 0) FROM comenzi WHERE status <> 'anulata'
-            AND data_comanda >= date_trunc('month', NOW()))                          AS vanzari_luna,
-        (SELECT COUNT(*) FROM cereri_service WHERE status IN ('inregistrata', 'in_lucru')) AS service_deschise,
-        (SELECT COUNT(*) FROM utilizatori u JOIN roluri r ON r.id_rol = u.id_rol
-            WHERE r.nume_rol = 'Client')                                             AS clienti`)).rows[0];
+    const stat = await statisticiPanou();
     const comenzi = (await db.query(`
       SELECT c.id_comanda, c.numar_comanda, c.status, c.total, u.prenume || ' ' || u.nume AS client
       FROM comenzi c JOIN utilizatori u ON u.id_utilizator = c.id_utilizator
@@ -206,10 +216,13 @@ router.get('/stoc', async (req, res, next) => {
       JOIN produse p          ON p.id_produs = ms.id_produs
       LEFT JOIN utilizatori u ON u.id_utilizator = ms.id_utilizator
       LEFT JOIN comenzi c     ON c.id_comanda = ms.id_comanda
-      WHERE ($1 = '' OR ms.id_produs::text = $1)
+      ${req.query.produs ? 'WHERE ms.id_produs = $1' : ''}
       ORDER BY ms.data_miscare DESC, ms.id_miscare DESC
-      LIMIT 100`, [req.query.produs || ''])).rows;
-    const produse = (await db.query('SELECT id_produs, cod_produs, nume, stoc FROM produse ORDER BY nume')).rows;
+      LIMIT 100`, req.query.produs ? [Number(req.query.produs) || 0] : [])).rows;
+    // Etapa 4: în listă doar produsele active (cele 50.000 arhivate nu au mișcări noi)
+    const produse = (await db.query(`
+      SELECT id_produs, cod_produs, nume, stoc FROM produse
+      WHERE activ OR id_produs::text = $1 ORDER BY nume`, [req.query.produs || ''])).rows;
     res.render('admin/stoc', { titlu: 'Stocuri', miscari, produse, f: req.query });
   } catch (err) { next(err); }
 });
@@ -234,14 +247,27 @@ router.post('/stoc', async (req, res, next) => {
 router.get('/comenzi', async (req, res, next) => {
   try {
     const { status = '', q = '' } = req.query;
+    const { pagina, offset } = paginare(req);
+    // Condițiile se construiesc doar pentru filtrele completate, ca PostgreSQL
+    // să poată folosi indexul idx_comenzi_status_data / idx_comenzi_data.
+    const conditii = [], params = [];
+    if (status) { params.push(status); conditii.push(`c.status = $${params.length}`); }
+    if (q) {
+      params.push(`%${q}%`);
+      conditii.push(`(c.numar_comanda ILIKE $${params.length} OR u.nume ILIKE $${params.length}
+                      OR u.prenume ILIKE $${params.length} OR u.email ILIKE $${params.length})`);
+    }
+    const WHERE = conditii.length ? 'WHERE ' + conditii.join(' AND ') : '';
+    const total = Number((await db.query(`
+      SELECT COUNT(*) AS n FROM comenzi c JOIN utilizatori u ON u.id_utilizator = c.id_utilizator ${WHERE}`, params)).rows[0].n);
     const comenzi = (await db.query(`
       SELECT c.*, u.prenume || ' ' || u.nume AS client, u.email
       FROM comenzi c JOIN utilizatori u ON u.id_utilizator = c.id_utilizator
-      WHERE ($1 = '' OR c.status = $1)
-        AND ($2 = '' OR c.numar_comanda ILIKE '%' || $2 || '%' OR u.nume ILIKE '%' || $2 || '%'
-             OR u.prenume ILIKE '%' || $2 || '%' OR u.email ILIKE '%' || $2 || '%')
-      ORDER BY c.data_comanda DESC`, [status, q])).rows;
-    res.render('admin/comenzi', { titlu: 'Comenzi', comenzi, f: req.query });
+      ${WHERE}
+      ORDER BY c.data_comanda DESC
+      LIMIT ${PE_PAGINA} OFFSET ${offset}`, params)).rows;
+    res.render('admin/comenzi', { titlu: 'Comenzi', comenzi, f: req.query, total,
+      pagina, nrPagini: Math.max(1, Math.ceil(total / PE_PAGINA)) });
   } catch (err) { next(err); }
 });
 
@@ -276,6 +302,10 @@ router.post('/comenzi/:id/status', async (req, res, next) => {
 router.get('/service', async (req, res, next) => {
   try {
     const { status = '' } = req.query;
+    const { pagina, offset } = paginare(req);
+    const WHERE = status ? 'WHERE cs.status = $1' : '';
+    const params = status ? [status] : [];
+    const total = Number((await db.query(`SELECT COUNT(*) AS n FROM cereri_service cs ${WHERE}`, params)).rows[0].n);
     const cereri = (await db.query(`
       SELECT cs.*, s.nume AS serviciu, cl.prenume || ' ' || cl.nume AS client,
              an.prenume || ' ' || an.nume AS angajat
@@ -283,9 +313,11 @@ router.get('/service', async (req, res, next) => {
       JOIN servicii s          ON s.id_serviciu = cs.id_serviciu
       JOIN utilizatori cl      ON cl.id_utilizator = cs.id_client
       LEFT JOIN utilizatori an ON an.id_utilizator = cs.id_angajat
-      WHERE ($1 = '' OR cs.status = $1)
-      ORDER BY cs.data_cerere DESC`, [status])).rows;
-    res.render('admin/service', { titlu: 'Cereri de service', cereri, f: req.query });
+      ${WHERE}
+      ORDER BY cs.data_cerere DESC
+      LIMIT ${PE_PAGINA} OFFSET ${offset}`, params)).rows;
+    res.render('admin/service', { titlu: 'Cereri de service', cereri, f: req.query, total,
+      pagina, nrPagini: Math.max(1, Math.ceil(total / PE_PAGINA)) });
   } catch (err) { next(err); }
 });
 
@@ -396,10 +428,12 @@ router.post('/categorii', doarAdmin, async (req, res, next) => {
       await db.query('UPDATE categorii SET nume = $1, slug = $2, descriere = $3, id_parinte = $4 WHERE id_categorie = $5',
         [nume.trim(), slug, descriere || null, id_parinte, id_categorie]);
       flash(req, 'succes', 'Categoria a fost actualizată.');
+      perf.golesteCache('meniu');
     } else {
       await db.query('INSERT INTO categorii (nume, slug, descriere, id_parinte) VALUES ($1, $2, $3, $4)',
         [nume.trim(), slug, descriere || null, id_parinte]);
       flash(req, 'succes', 'Categoria a fost adăugată.');
+      perf.golesteCache('meniu');
     }
   } catch (err) {
     const mesaj = err instanceof op.EroareUtilizator ? err.message : mesajEroareBD(err);
@@ -412,6 +446,7 @@ router.post('/categorii', doarAdmin, async (req, res, next) => {
 router.post('/categorii/:id/sterge', doarAdmin, async (req, res, next) => {
   try {
     await db.query('DELETE FROM categorii WHERE id_categorie = $1', [req.params.id]);
+    perf.golesteCache('meniu');
     flash(req, 'succes', 'Categoria a fost ștearsă.');
   } catch (err) {
     if (err.code !== '23503') return next(err);
@@ -424,14 +459,21 @@ router.post('/categorii/:id/sterge', doarAdmin, async (req, res, next) => {
 router.get('/utilizatori', doarAdmin, async (req, res, next) => {
   try {
     const { q = '', rol = '' } = req.query;
+    const { pagina, offset } = paginare(req);
+    const FILTRU = `
+      FROM utilizatori u JOIN roluri r ON r.id_rol = u.id_rol
+      WHERE ($1 = '' OR u.nume ILIKE '%' || $1 || '%' OR u.prenume ILIKE '%' || $1 || '%' OR u.email ILIKE '%' || $1 || '%')
+        AND ($2 = '' OR r.nume_rol = $2)`;
+    const total = Number((await db.query(`SELECT COUNT(*) AS n ${FILTRU}`, [q, rol])).rows[0].n);
+    // nr_comenzi: subinterogare corelată → folosește indexul idx_comenzi_client_data
     const utilizatori = (await db.query(`
       SELECT u.*, r.nume_rol,
              (SELECT COUNT(*) FROM comenzi c WHERE c.id_utilizator = u.id_utilizator) AS nr_comenzi
-      FROM utilizatori u JOIN roluri r ON r.id_rol = u.id_rol
-      WHERE ($1 = '' OR u.nume ILIKE '%' || $1 || '%' OR u.prenume ILIKE '%' || $1 || '%' OR u.email ILIKE '%' || $1 || '%')
-        AND ($2 = '' OR r.nume_rol = $2)
-      ORDER BY u.id_rol DESC, u.nume`, [q, rol])).rows;
-    res.render('admin/utilizatori', { titlu: 'Utilizatori', utilizatori, f: req.query });
+      ${FILTRU}
+      ORDER BY u.id_rol DESC, u.nume, u.id_utilizator
+      LIMIT ${PE_PAGINA} OFFSET ${offset}`, [q, rol])).rows;
+    res.render('admin/utilizatori', { titlu: 'Utilizatori', utilizatori, f: req.query, total,
+      pagina, nrPagini: Math.max(1, Math.ceil(total / PE_PAGINA)) });
   } catch (err) { next(err); }
 });
 

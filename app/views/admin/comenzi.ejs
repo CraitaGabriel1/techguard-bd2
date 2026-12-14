@@ -1,6 +1,6 @@
 <%- include('_header') %>
 
-<h1 class="page-title">Comenzi <span class="muted count"><%= comenzi.length %></span></h1>
+<h1 class="page-title">Comenzi <span class="muted count"><%= total.toLocaleString('ro-RO') %></span></h1>
 
 <form method="get" class="toolbar card">
   <input name="q" value="<%= f.q || '' %>" placeholder="Număr comandă, nume sau email client...">
@@ -31,5 +31,7 @@
     </tbody>
   </table>
 </div>
+
+<%- include('_paginare') %>
 
 <%- include('_footer') %>

@@ -40,7 +40,8 @@
   // -------------------------------------------------------------------
   const deAnimat = document.querySelectorAll(
     '.grid-products > .card, .grid-cat > .card, .slider-track > *, .cat-tiles > *, .stats > .card, .section-head, .service-banner, ' +
-    '.perks > .card, .two-cols > *, .cart-row, .table tbody tr, .timeline li, .page-title, .catalog-head');
+    '.perks > .card, .two-cols > *, .cart-row, .table tbody tr, .timeline li, .page-title, .catalog-head, ' +
+    '.report-grid > .card, .chart-card, .admin-main > .toolbar, .lead-text');
 
   if ('IntersectionObserver' in window) {
     const obs = new IntersectionObserver((intrari) => {
@@ -294,7 +295,7 @@
       const linie = zonaStoc.querySelector('.sold-line');
       if (Number(d.vandute) > 0) {
         linie.hidden = false;
-        linie.innerHTML = Number(d.vandute) === 1 ? '🔥 Vândut deja o dată' : `🔥 Vândut de <b>${d.vandute}</b> ori`;
+        linie.innerHTML = Number(d.vandute) === 1 ? '🔥 Vândut deja o dată' : `🔥 Vândut de <b>${Number(d.vandute).toLocaleString('ro-RO')}</b> ori`;
       }
     }).catch(() => {});
     verifica();
@@ -697,4 +698,15 @@
     while (start < 2 && !valid(start)) start++;
     requestAnimationFrame(() => mergiLa(start, false));
   }
+  // ===================================================================
+  // 11. RAPOARTE – butoanele de descărcare (Etapa 5)
+  //     Fișierul se generează pe server; arătăm un mesaj cât timp lucrează.
+  // ===================================================================
+  document.querySelectorAll('a[data-download]').forEach((a) => {
+    a.addEventListener('click', () => {
+      a.classList.add('loading');
+      toast(`Se generează fișierul ${a.textContent.replace('⬇', '').trim()}…`, 'info');
+      setTimeout(() => a.classList.remove('loading'), 2500);
+    });
+  });
 })();

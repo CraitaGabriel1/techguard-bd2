@@ -1,0 +1,3 @@
+Fontul Inter (Inter-Regular.otf, Inter-Bold.otf) – Rasmus Andersson, https://rsms.me/inter/
+Licență: SIL Open Font License 1.1 – poate fi folosit și distribuit liber, inclusiv în aplicații.
+Folosit pentru rapoartele PDF (are toate diacriticele românești: ă â î ș ț).
