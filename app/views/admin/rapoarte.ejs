@@ -9,7 +9,7 @@
 <div class="report-grid">
   <% rapoarte.forEach((r, i) => { %>
     <a href="/admin/rapoarte/<%= r.id %>" class="card report-card">
-      <span class="report-icon"><%= r.icon %></span>
+      <span class="report-icon"><%- icon(r.icon) %></span>
       <h3><%= r.titlu %> <% if (r.doarAdmin) { %><span class="rol-tag">Administrator</span><% } %></h3>
       <p class="muted small"><%= r.descriere %></p>
       <span class="report-formats"><i>PDF</i><i>Excel</i><i>CSV</i></span>

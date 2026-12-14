@@ -1,10 +1,10 @@
 <nav class="tabs">
-  <a href="/cont" class="<%= cale === '/cont' ? 'active' : '' %>">👤 Datele mele</a>
+  <a href="/cont" class="<%= cale === '/cont' ? 'active' : '' %>"><%- icon('user') %> Datele mele</a>
   <% if (user.rol === 'Client') { %>
-    <a href="/cont/comenzi" class="<%= cale.startsWith('/cont/comenzi') ? 'active' : '' %>">📦 Comenzile mele</a>
-    <a href="/cont/service" class="<%= cale.startsWith('/cont/service') ? 'active' : '' %>">🔧 Cereri de service</a>
-    <a href="/cos">🛒 Coșul meu</a>
+    <a href="/cont/comenzi" class="<%= cale.startsWith('/cont/comenzi') ? 'active' : '' %>"><%- icon('receipt') %> Comenzile mele</a>
+    <a href="/cont/service" class="<%= cale.startsWith('/cont/service') ? 'active' : '' %>"><%- icon('wrench') %> Cereri de service</a>
+    <a href="/cos"><%- icon('cart') %> Coșul meu</a>
   <% } else { %>
-    <a href="/admin">🛠️ Panou de administrare</a>
+    <a href="/admin"><%- icon('grid') %> Panou de administrare</a>
   <% } %>
 </nav>

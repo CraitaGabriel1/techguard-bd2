@@ -10,8 +10,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css?v=<%= v %>">
+  <% if (locals.cale === '/login') { %><style>@view-transition { navigation: auto; }</style><% } %>
 </head>
-<body>
+<body class="<%= locals.cale === '/login' ? 'pagina-login' : '' %>">
 
 <!-- Bara de sus cu avantaje -->
 <div class="topbar">
@@ -21,11 +22,11 @@
   <%# Bandă care se derulează continuu (mesajele sunt dublate ca bucla să fie fără „salt”) %>
   <div class="marquee"><div class="marquee-track">
     <% for (let k = 0; k < 2; k++) { %>
-      <span>🚚 <b>Livrare gratuită</b> la comenzi peste 500 lei</span><i>•</i>
-      <span>🛡️ <b>Garanție</b> la fiecare produs</span><i>•</i>
-      <span>↩️ <b>14 zile</b> drept de retur</span><i>•</i>
-      <span>🔧 <b>Service TECHGUARD</b> pentru PC, laptop și console</span><i>•</i>
-      <span>🎮 <b>Console și jocuri</b> PlayStation, Xbox, Nintendo</span><i>•</i>
+      <span><%- icon('truck') %> <b>Livrare gratuită</b> la comenzi peste 500 lei</span><i>•</i>
+      <span><%- icon('shield') %> <b>Garanție</b> la fiecare produs</span><i>•</i>
+      <span><%- icon('return') %> <b>14 zile</b> drept de retur</span><i>•</i>
+      <span><%- icon('wrench') %> <b>Service TECHGUARD</b> pentru PC, laptop și console</span><i>•</i>
+      <span><%- icon('gamepad') %> <b>Console și jocuri</b> PlayStation, Xbox, Nintendo</span><i>•</i>
     <% } %>
   </div></div>
 </div>
@@ -43,27 +44,27 @@
 
     <div class="header-actions">
       <% if (!u) { %>
-        <a href="/login" class="icon-btn">👤 <span>Intră în cont</span></a>
+        <a href="/login" class="icon-btn"><%- icon('user') %> <span>Intră în cont</span></a>
       <% } else { %>
         <div class="dropdown">
-          <button class="icon-btn">👤 <span><%= u.prenume %> <small class="rol-tag"><%= u.rol %></small></span></button>
+          <button class="icon-btn"><%- icon('user') %> <span><%= u.prenume %> <small class="rol-tag"><%= u.rol %></small></span></button>
           <div class="dropdown-panel">
             <% if (u.rol !== 'Client') { %>
-              <a href="/admin">🛠️ Panou de administrare</a>
+              <a href="/admin"><%- icon('grid') %> Panou de administrare</a>
             <% } %>
-            <a href="/cont">👤 Contul meu</a>
+            <a href="/cont"><%- icon('user') %> Contul meu</a>
             <% if (u.rol === 'Client') { %>
-              <a href="/cont/comenzi">📦 Comenzile mele</a>
-              <a href="/cont/service">🔧 Cererile de service</a>
+              <a href="/cont/comenzi"><%- icon('receipt') %> Comenzile mele</a>
+              <a href="/cont/service"><%- icon('wrench') %> Cererile de service</a>
             <% } %>
-            <form action="/logout" method="post"><button type="submit">🚪 Ieșire din cont</button></form>
+            <form action="/logout" method="post"><button type="submit"><%- icon('logout') %> Ieșire din cont</button></form>
           </div>
         </div>
       <% } %>
       <% if (!u || u.rol === 'Client') { %>
-        <a href="/cos" class="btn-cart">🛒 Coș<% if (locals.nrCos) { %> <span class="cart-count"><%= nrCos %></span><% } %></a>
+        <a href="/cos" class="btn-cart"><%- icon('cart') %> Coș<% if (locals.nrCos) { %> <span class="cart-count"><%= nrCos %></span><% } %></a>
       <% } else { %>
-        <a href="/admin" class="btn-cart">🛠️ Admin</a>
+        <a href="/admin" class="btn-cart"><%- icon('grid') %> Admin</a>
       <% } %>
     </div>
   </div>
@@ -71,7 +72,7 @@
   <!-- Meniul de categorii, generat din tabela "categorii" -->
   <nav class="container nav">
     <div class="mega">
-      <button class="btn-accent">☰ Toate categoriile</button>
+      <button class="btn-accent"><%- icon('menu') %> Toate categoriile</button>
       <div class="mega-panel">
         <% categoriiMeniu.forEach(cat => { %>
           <div class="mega-col">
@@ -86,7 +87,7 @@
     <% categoriiMeniu.forEach(cat => { %>
       <a href="/categorie/<%= cat.slug %>" class="pill"><%= cat.nume %></a>
     <% }) %>
-    <a href="/service" class="pill pill-service">🔧 Service</a>
+    <a href="/service" class="pill pill-service"><%- icon('wrench') %> Service</a>
   </nav>
 </header>
 

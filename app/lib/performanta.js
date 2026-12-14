@@ -46,9 +46,11 @@ async function areViewVanzari() {
 // Reîmprospătează view-ul (fără să blocheze citirile). Se apelează periodic
 // din server.js și după schimbările importante (comandă nouă, anulare).
 async function reimprospateazaVanzari() {
-  if (refreshInCurs || !(await areViewVanzari())) return;
+  if (refreshInCurs) return;
   refreshInCurs = true;
   try {
+    // dacă baza de date nu e pornită, doar afișăm eroarea – serverul NU se oprește
+    if (!(await areViewVanzari())) return;
     await db.query('REFRESH MATERIALIZED VIEW CONCURRENTLY mv_vanzari_produse');
   } catch (err) {
     console.error('Reîmprospătarea mv_vanzari_produse a eșuat:', err.message);

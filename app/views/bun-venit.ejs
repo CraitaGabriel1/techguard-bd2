@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bun venit – TECHGUARD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css?v=<%= v %>">
+  <%# Tranziție între pagini (View Transitions API): logo-ul de aici „zboară”
+      în logo-ul din antetul paginii de autentificare. Browserele care nu o
+      cunosc folosesc perdeaua animată de mai jos. %>
+  <style>@view-transition { navigation: auto; }</style>
+</head>
+<body class="splash-body">
+
+<main class="splash" id="splash" aria-label="TECHGUARD – pagina de întâmpinare">
+  <div class="splash-grid" aria-hidden="true"></div>
+  <div class="splash-glow" aria-hidden="true"></div>
+
+  <div class="splash-center">
+    <div class="splash-logo-wrap">
+      <img src="/img/logo.png" alt="TECHGUARD" class="splash-logo">
+      <span class="splash-shine" aria-hidden="true"></span>
+    </div>
+
+    <p class="splash-tagline">
+      <span>Magazin IT &amp; Gaming</span><i></i><span>Service PC, laptop și console</span>
+    </p>
+
+    <div class="splash-progress" aria-hidden="true"><span></span></div>
+  </div>
+
+  <a href="<%= destinatie %>" class="splash-skip" id="splash-skip">Sari peste animație →</a>
+
+  <!-- Perdeaua de tranziție (pentru browserele fără View Transitions) -->
+  <div class="splash-curtain" aria-hidden="true"></div>
+</main>
+
+<script>
+  // Pagina de întâmpinare: după animația logo-ului (~2,8 s) mergem la autentificare.
+  // Click, Enter sau Space sar direct peste animație.
+  (function () {
+    const destinatie = <%- JSON.stringify(destinatie) %>;
+    const splash = document.getElementById('splash');
+    const faraAnimatie = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const areViewTransitions = 'onpagereveal' in window || CSS.supports('view-transition-name: a');
+    let plecat = false;
+
+    function pleaca() {
+      if (plecat) return;
+      plecat = true;
+      if (areViewTransitions) { window.location.href = destinatie; return; }   // logo-ul se mută singur
+      splash.classList.add('leaving');                                           // altfel: perdeaua turcoaz
+      setTimeout(() => { window.location.href = destinatie; }, 650);
+    }
+
+    setTimeout(pleaca, faraAnimatie ? 900 : 2900);
+    splash.addEventListener('click', (e) => { e.preventDefault(); pleaca(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') pleaca(); });
+  })();
+</script>
+</body>
+</html>

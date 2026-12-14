@@ -8,6 +8,7 @@ const session = require('express-session');
 const path = require('path');
 const db = require('./db');
 const perf = require('./lib/performanta');
+const { icon } = require('./lib/iconite');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -32,6 +33,7 @@ app.use(session({
 // ---- Funcții ajutătoare disponibile în toate paginile .ejs ----------
 // Versiune pentru CSS/JS: se schimbă la fiecare pornire, ca browserul să nu folosească fișiere vechi din cache
 app.locals.v = Date.now();
+app.locals.icon = icon;              // iconițele SVG TECHGUARD (lib/iconite.js)
 app.locals.lei = (x) => Number(x || 0).toLocaleString('ro-RO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 app.locals.data = (d) => d ? new Date(d).toLocaleDateString('ro-RO', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—';
 app.locals.dataOra = (d) => d ? new Date(d).toLocaleString('ro-RO', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
@@ -76,6 +78,27 @@ app.use(async (req, res, next) => {
   } catch (err) {
     next(err);
   }
+});
+
+// ---- Pagina de întâmpinare (prima vizită) ----------------------------
+// La PRIMA vizită (fără cookie-ul „tg_intro”), orice pagină HTML deschisă de un
+// vizitator neautentificat trimite mai întâi la /bun-venit: logo-ul animat,
+// apoi tranziția spre autentificare. Cookie-ul se păstrează un an, deci
+// animația apare o singură dată. /bun-venit poate fi deschis oricând manual.
+const UN_AN = 365 * 24 * 60 * 60 * 1000;
+app.get('/bun-venit', (req, res) => {
+  const next = typeof req.query.next === 'string' && /^\/(?!\/)/.test(req.query.next) ? req.query.next : null;
+  res.cookie('tg_intro', '1', { maxAge: UN_AN, httpOnly: true, sameSite: 'lax' });
+  res.render('bun-venit', { destinatie: next && next !== '/' ? `/login?next=${encodeURIComponent(next)}` : '/login' });
+});
+app.use((req, res, next) => {
+  const primaVizita = !/(?:^|;\s*)tg_intro=1/.test(req.headers.cookie || '');
+  const paginaHtml = req.method === 'GET' && !req.path.startsWith('/api') && !req.path.startsWith('/admin/api')
+                     && (req.headers.accept || '').includes('text/html');
+  if (primaVizita && paginaHtml && !req.session.user) {
+    return res.redirect(`/bun-venit?next=${encodeURIComponent(req.originalUrl)}`);
+  }
+  next();
 });
 
 // ---- Rutele aplicației ----------------------------------------------

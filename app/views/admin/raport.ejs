@@ -2,11 +2,11 @@
 <% const nrCol = (c) => ['lei', 'nr', 'procent'].includes(c.tip); %>
 
 <div class="page-head">
-  <h1 class="page-title"><span><%= raport.icon %></span> <%= raport.titlu %></h1>
+  <h1 class="page-title"><span class="report-icon sm"><%- icon(raport.icon) %></span> <%= raport.titlu %></h1>
   <div class="export-buttons">
-    <a href="/admin/rapoarte/<%= id %>/export/pdf?<%= query %>" class="btn-accent" data-download>⬇ PDF</a>
-    <a href="/admin/rapoarte/<%= id %>/export/xlsx?<%= query %>" class="btn-ghost" data-download>⬇ Excel</a>
-    <a href="/admin/rapoarte/<%= id %>/export/csv?<%= query %>" class="btn-ghost" data-download>⬇ CSV</a>
+    <a href="/admin/rapoarte/<%= id %>/export/pdf?<%= query %>" class="btn-accent" data-download><%- icon('download') %> PDF</a>
+    <a href="/admin/rapoarte/<%= id %>/export/xlsx?<%= query %>" class="btn-ghost" data-download><%- icon('download') %> Excel</a>
+    <a href="/admin/rapoarte/<%= id %>/export/csv?<%= query %>" class="btn-ghost" data-download><%- icon('download') %> CSV</a>
   </div>
 </div>
 <p class="muted lead-text"><%= raport.descriere %>

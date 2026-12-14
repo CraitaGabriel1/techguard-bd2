@@ -16,20 +16,20 @@
     <span class="muted small">Panou de administrare</span>
 
     <nav>
-      <a href="/admin" class="<%= cale === '/admin' || cale === '/admin/' ? 'active' : '' %>">📊 Panou principal</a>
+      <a href="/admin" class="<%= cale === '/admin' || cale === '/admin/' ? 'active' : '' %>"><%- icon('grid') %> Panou principal</a>
       <span class="nav-group">Magazin</span>
-      <a href="/admin/produse" class="<%= activ('/produse') %>">📦 Produse</a>
-      <a href="/admin/stoc" class="<%= activ('/stoc') %>">📈 Stocuri</a>
-      <a href="/admin/marci" class="<%= activ('/marci') %>">🏷️ Mărci</a>
-      <% if (esteAdmin) { %><a href="/admin/categorii" class="<%= activ('/categorii') %>">🗂️ Categorii</a><% } %>
+      <a href="/admin/produse" class="<%= activ('/produse') %>"><%- icon('cube') %> Produse</a>
+      <a href="/admin/stoc" class="<%= activ('/stoc') %>"><%- icon('bars') %> Stocuri</a>
+      <a href="/admin/marci" class="<%= activ('/marci') %>"><%- icon('tag') %> Mărci</a>
+      <% if (esteAdmin) { %><a href="/admin/categorii" class="<%= activ('/categorii') %>"><%- icon('layers') %> Categorii</a><% } %>
       <span class="nav-group">Vânzări & service</span>
-      <a href="/admin/comenzi" class="<%= activ('/comenzi') %>">🧾 Comenzi</a>
-      <a href="/admin/service" class="<%= activ('/service') %>">🔧 Cereri service</a>
-      <a href="/admin/rapoarte" class="<%= activ('/rapoarte') %>">📑 Rapoarte</a>
+      <a href="/admin/comenzi" class="<%= activ('/comenzi') %>"><%- icon('receipt') %> Comenzi</a>
+      <a href="/admin/service" class="<%= activ('/service') %>"><%- icon('wrench') %> Cereri service</a>
+      <a href="/admin/rapoarte" class="<%= activ('/rapoarte') %>"><%- icon('report') %> Rapoarte</a>
       <% if (esteAdmin) { %>
-        <a href="/admin/servicii" class="<%= activ('/servicii') %>">🛠️ Servicii</a>
+        <a href="/admin/servicii" class="<%= activ('/servicii') %>"><%- icon('chip') %> Servicii</a>
         <span class="nav-group">Administrare</span>
-        <a href="/admin/utilizatori" class="<%= activ('/utilizatori') %>">👥 Utilizatori</a>
+        <a href="/admin/utilizatori" class="<%= activ('/utilizatori') %>"><%- icon('users') %> Utilizatori</a>
       <% } %>
     </nav>
 

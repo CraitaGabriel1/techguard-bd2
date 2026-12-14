@@ -14,7 +14,7 @@
             <td class="right"><%= lei(s.pret_estimativ) %></td>
             <td class="right"><%= s.durata_estimata_zile %> zile</td>
             <td class="right"><%= s.nr_cereri %></td>
-            <td><%= s.activ ? '✅' : '⛔' %></td>
+            <td><span class="dot-status <%= s.activ ? 'on' : 'off' %>"><%= s.activ ? 'Activ' : 'Inactiv' %></span></td>
             <td class="actions">
               <a href="?editeaza=<%= s.id_serviciu %>" class="btn-ghost btn-sm">Editează</a>
               <form action="/admin/servicii/<%= s.id_serviciu %>/sterge" method="post" data-confirm="Ștergi serviciul?">

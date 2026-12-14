@@ -34,7 +34,7 @@
         <% } else { %>
           <span class="stock ok"><i class="live-dot"></i> În stoc · <b><%= produs.stoc %></b> buc.</span>
         <% } %>
-        <span class="muted small sold-line" hidden>🔥 Vândut de <b class="sold-nr">0</b> ori</span>
+        <span class="muted small sold-line" hidden><%- icon('trend') %> Vândut de <b class="sold-nr">0</b> ori</span>
       </div>
     </div>
 
@@ -42,15 +42,15 @@
       <form action="/cos/adauga" method="post" class="buy-form">
         <input type="hidden" name="id_produs" value="<%= produs.id_produs %>">
         <input type="number" name="cantitate" value="1" min="1" max="<%= produs.stoc %>">
-        <button class="btn-accent btn-lg">🛒 Adaugă în coș</button>
+        <button class="btn-accent btn-lg"><%- icon('cart') %> Adaugă în coș</button>
         <button class="btn-ghost btn-lg" name="redirect" value="cos">Cumpără acum</button>
       </form>
     <% } %>
 
     <div class="perks">
-      <div class="card perk">🚚 <div><b>Livrare în 24–48h</b><span class="muted small">Gratuită peste 500 lei</span></div></div>
-      <div class="card perk">🛡️ <div><b>Garanție <%= produs.garantie_luni %> luni</b><span class="muted small">Inclusiv service propriu</span></div></div>
-      <div class="card perk">↩️ <div><b>Retur 14 zile</b><span class="muted small">Fără întrebări</span></div></div>
+      <div class="card perk"><%- icon('truck', 'ic-perk') %> <div><b>Livrare în 24–48h</b><span class="muted small">Gratuită peste 500 lei</span></div></div>
+      <div class="card perk"><%- icon('shield', 'ic-perk') %> <div><b>Garanție <%= produs.garantie_luni %> luni</b><span class="muted small">Inclusiv service propriu</span></div></div>
+      <div class="card perk"><%- icon('return', 'ic-perk') %> <div><b>Retur 14 zile</b><span class="muted small">Fără întrebări</span></div></div>
     </div>
   </div>
 </div>

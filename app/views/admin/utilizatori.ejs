@@ -27,7 +27,7 @@
           <td><%= u.oras || '—' %></td>
           <td class="right"><%= u.nr_comenzi %></td>
           <td class="small"><%= data(u.data_inregistrare) %></td>
-          <td><%= u.activ ? '✅ Activ' : '⛔ Blocat' %></td>
+          <td><span class="dot-status <%= u.activ ? 'on' : 'off' %>"><%= u.activ ? 'Activ' : 'Blocat' %></span></td>
           <td class="actions">
             <a href="/admin/utilizatori/<%= u.id_utilizator %>/editeaza" class="btn-ghost btn-sm">Editează</a>
             <% if (u.id_utilizator !== user.id) { %>

@@ -1,17 +1,17 @@
 <%- include('partials/header') %>
 <%
   const DISPOZITIVE = [
-    { val: 'calculator', nume: 'Calculator', icon: '🖥️', info: 'PC desktop, sistem gaming sau office' },
-    { val: 'laptop',     nume: 'Laptop',     icon: '💻', info: 'Orice marcă: ASUS, Lenovo, HP, Acer...' },
-    { val: 'consola',    nume: 'Consolă',    icon: '🎮', info: 'PlayStation, Xbox, Nintendo Switch' },
-    { val: 'periferic',  nume: 'Periferic',  icon: '🎧', info: 'Controller, tastatură, mouse, căști' },
+    { val: 'calculator', nume: 'Calculator', icon: 'monitor', info: 'PC desktop, sistem gaming sau office' },
+    { val: 'laptop',     nume: 'Laptop',     icon: 'laptop', info: 'Orice marcă: ASUS, Lenovo, HP, Acer...' },
+    { val: 'consola',    nume: 'Consolă',    icon: 'gamepad', info: 'PlayStation, Xbox, Nintendo Switch' },
+    { val: 'periferic',  nume: 'Periferic',  icon: 'headphones', info: 'Controller, tastatură, mouse, căști' },
   ];
-  const ICON_SERVICIU = ['🔍', '🧼', '💿', '🔩', '🎮', '🎧', '🛠️', '⚙️'];
+  const ICON_SERVICIU = ['search', 'air', 'disc', 'memory', 'gamepad', 'headphones', 'wrench', 'chip'];
   const esteClient = user && user.rol === 'Client';
 %>
 
 <section class="hero small-hero">
-  <span class="tag">🔧 Service TECHGUARD</span>
+  <span class="tag"><%- icon('wrench') %> Service TECHGUARD</span>
   <h1>Reparații și mentenanță pentru <span class="accent">PC, laptop și console</span></h1>
   <p>Alege dispozitivul și serviciul dorit, descrie problema și urmărești online fiecare etapă: înregistrată → în lucru → finalizată → predată.</p>
   <div class="hero-btns"><a href="#cerere" class="btn-accent btn-lg">Programează acum →</a></div>
@@ -27,7 +27,7 @@
   <div class="grid-cat">
     <% servicii.forEach((s, i) => { %>
       <button type="button" class="card cat-card service-pick" data-alege-serviciu="<%= s.id_serviciu %>">
-        <span class="sp-icon"><%= ICON_SERVICIU[i % ICON_SERVICIU.length] %></span>
+        <span class="sp-icon"><%- icon(ICON_SERVICIU[i % ICON_SERVICIU.length]) %></span>
         <h3><%= s.nume %></h3>
         <p><%= s.descriere %></p>
         <div class="cat-foot">
@@ -73,7 +73,7 @@
               <label class="opt">
                 <input type="radio" name="tip_dispozitiv" value="<%= d.val %>" required <%= ales.tip === d.val ? 'checked' : '' %>>
                 <span class="opt-box">
-                  <span class="opt-icon"><%= d.icon %></span>
+                  <span class="opt-icon"><%- icon(d.icon) %></span>
                   <b><%= d.nume %></b>
                   <small><%= d.info %></small>
                   <i class="opt-check">✓</i>
@@ -93,7 +93,7 @@
                        data-nume="<%= s.nume %>" data-pret="<%= s.pret_estimativ %>" data-zile="<%= s.durata_estimata_zile %>"
                        <%= ales.serviciu === s.id_serviciu ? 'checked' : '' %>>
                 <span class="opt-box">
-                  <span class="opt-icon"><%= ICON_SERVICIU[i % ICON_SERVICIU.length] %></span>
+                  <span class="opt-icon"><%- icon(ICON_SERVICIU[i % ICON_SERVICIU.length]) %></span>
                   <b><%= s.nume %></b>
                   <small><%= s.descriere %></small>
                   <span class="opt-meta"><b class="accent">de la <%= lei(s.pret_estimativ) %> lei</b> · ~<%= s.durata_estimata_zile %> zile</span>

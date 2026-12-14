@@ -6,6 +6,8 @@
 (function () {
   'use strict';
 
+  // Iconița „trend” din lib/iconite.js (pentru textul generat aici, în browser)
+  const ICON_TREND = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>';
   const lei = (x) => Number(x).toLocaleString('ro-RO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const escape = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -295,7 +297,7 @@
       const linie = zonaStoc.querySelector('.sold-line');
       if (Number(d.vandute) > 0) {
         linie.hidden = false;
-        linie.innerHTML = Number(d.vandute) === 1 ? '🔥 Vândut deja o dată' : `🔥 Vândut de <b>${Number(d.vandute).toLocaleString('ro-RO')}</b> ori`;
+        linie.innerHTML = Number(d.vandute) === 1 ? ICON_TREND + ' Vândut deja o dată' : `${ICON_TREND} Vândut de <b>${Number(d.vandute).toLocaleString('ro-RO')}</b> ori`;
       }
     }).catch(() => {});
     verifica();
@@ -705,7 +707,7 @@
   document.querySelectorAll('a[data-download]').forEach((a) => {
     a.addEventListener('click', () => {
       a.classList.add('loading');
-      toast(`Se generează fișierul ${a.textContent.replace('⬇', '').trim()}…`, 'info');
+      toast(`Se generează fișierul ${a.textContent.trim()}…`, 'info');
       setTimeout(() => a.classList.remove('loading'), 2500);
     });
   });

@@ -69,7 +69,7 @@ const RAPOARTE = {
   'vanzari-lunare': {
     titlu: 'Vânzări lunare',
     descriere: 'Numărul de comenzi, clienții și venitul pe fiecare lună (comenzile anulate nu se iau în calcul).',
-    icon: '📈', doarAdmin: true, filtre: ['perioada'], perioadaImplicita: 'an', orientare: 'portrait',
+    icon: 'chart', doarAdmin: true, filtre: ['perioada'], perioadaImplicita: 'an', orientare: 'portrait',
     view: 'v_raport_vanzari_lunare',
     coloane: [
       { cheie: 'luna', titlu: 'Luna', tip: 'luna', latime: 16 },
@@ -103,7 +103,7 @@ const RAPOARTE = {
   'vanzari-categorii': {
     titlu: 'Vânzări pe categorii',
     descriere: 'Câte produse s-au vândut și ce venit a adus fiecare categorie principală în perioada aleasă.',
-    icon: '🗂️', doarAdmin: true, filtre: ['perioada'], perioadaImplicita: 'an', orientare: 'portrait',
+    icon: 'layers', doarAdmin: true, filtre: ['perioada'], perioadaImplicita: 'an', orientare: 'portrait',
     view: 'v_vanzari_detaliate',
     coloane: [
       { cheie: 'categorie', titlu: 'Categorie', tip: 'text', latime: 30 },
@@ -141,7 +141,7 @@ const RAPOARTE = {
   'top-produse': {
     titlu: 'Top produse vândute',
     descriere: 'Cele mai vândute 50 de produse din perioada aleasă, după valoare.',
-    icon: '🏆', doarAdmin: true, filtre: ['perioada'], perioadaImplicita: 'an', orientare: 'landscape',
+    icon: 'trophy', doarAdmin: true, filtre: ['perioada'], perioadaImplicita: 'an', orientare: 'landscape',
     view: 'v_vanzari_detaliate',
     coloane: [
       { cheie: 'loc', titlu: '#', tip: 'nr', latime: 5 },
@@ -182,7 +182,7 @@ const RAPOARTE = {
   comenzi: {
     titlu: 'Comenzi',
     descriere: 'Lista comenzilor din perioada aleasă, cu clientul, plata, statusul și valoarea.',
-    icon: '🧾', filtre: ['perioada', 'status'], perioadaImplicita: 'luna', orientare: 'landscape',
+    icon: 'receipt', filtre: ['perioada', 'status'], perioadaImplicita: 'luna', orientare: 'landscape',
     view: 'v_raport_comenzi', maxPdf: 1000,
     coloane: [
       { cheie: 'numar_comanda', titlu: 'Număr', tip: 'text', latime: 14 },
@@ -221,7 +221,7 @@ const RAPOARTE = {
   produse: {
     titlu: 'Produse',
     descriere: 'Catalogul activ: preț, stoc, valoarea stocului și totalul vânzărilor fiecărui produs.',
-    icon: '📦', filtre: ['categorie'], orientare: 'landscape',
+    icon: 'cube', filtre: ['categorie'], orientare: 'landscape',
     view: 'v_raport_produse',
     coloane: [
       { cheie: 'cod_produs', titlu: 'Cod', tip: 'text', latime: 12 },
@@ -256,7 +256,7 @@ const RAPOARTE = {
   stocuri: {
     titlu: 'Stocuri',
     descriere: 'Situația stocului pentru fiecare produs activ: epuizat / stoc redus / în stoc, plus intrările și ieșirile din ultimele 30 de zile.',
-    icon: '📊', filtre: ['situatie'], orientare: 'landscape',
+    icon: 'bars', filtre: ['situatie'], orientare: 'landscape',
     view: 'v_raport_stocuri',
     coloane: [
       { cheie: 'cod_produs', titlu: 'Cod', tip: 'text', latime: 12 },
@@ -293,7 +293,7 @@ const RAPOARTE = {
   service: {
     titlu: 'Cereri de service',
     descriere: 'Cererile de service din perioada aleasă: serviciul, tehnicianul, statusul, costul și durata reparației.',
-    icon: '🔧', filtre: ['perioada', 'status_service'], perioadaImplicita: 'an', orientare: 'landscape',
+    icon: 'wrench', filtre: ['perioada', 'status_service'], perioadaImplicita: 'an', orientare: 'landscape',
     view: 'v_raport_service', maxPdf: 1000,
     coloane: [
       { cheie: 'numar_cerere', titlu: 'Număr', tip: 'text', latime: 13 },

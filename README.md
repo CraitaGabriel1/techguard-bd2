@@ -46,7 +46,10 @@ produse, stocuri (mișcări de stoc), mărci, comenzi (schimbare status), cereri
 **Rapoarte (Etapa 5):** vânzări lunare, vânzări pe categorii, top produse, comenzi, produse, stocuri, service –
 fiecare cu filtre, grafic și export **PDF, Excel și CSV** (angajatul vede doar rapoartele operaționale).
 
-**Interfață:** temă întunecată cu accent turcoaz (identitatea TechGuard), aceeași în magazin și în panoul de administrare, animații la scroll, slidere cu animație
+**Pagina de întâmpinare:** la prima vizită, logo-ul TECHGUARD apare animat, apoi „zboară” în antetul paginii de autentificare
+(View Transitions API; în browserele mai vechi, o perdea animată). Se poate revedea din subsol › „Animația de bun venit”.
+
+**Interfață:** iconițe SVG proprii (liniare, fine), temă întunecată cu accent turcoaz (identitatea TechGuard), aceeași în magazin și în panoul de administrare, animații la scroll, slidere cu animație
 cursivă, bandă derulantă și indicatori LIVE (date reale din BD), notificări toast, ferestre de confirmare proprii,
 meniuri animate, derulare lină a paginii.
 

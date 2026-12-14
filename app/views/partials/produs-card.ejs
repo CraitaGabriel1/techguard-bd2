@@ -21,7 +21,7 @@
       <% if (p.stoc > 0) { %>
         <form action="/cos/adauga" method="post">
           <input type="hidden" name="id_produs" value="<%= p.id_produs %>">
-          <button class="btn-accent">🛒 Adaugă</button>
+          <button class="btn-accent"><%- icon('cart') %> Adaugă</button>
         </form>
       <% } else { %>
         <a href="/produs/<%= p.id_produs %>" class="btn-ghost">Vezi</a>

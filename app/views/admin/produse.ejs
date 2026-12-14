@@ -33,7 +33,7 @@
           <td><%= p.marca %></td>
           <td class="right"><%= lei(p.pret) %></td>
           <td class="right"><span class="<%= p.stoc <= 5 ? 'danger-text' : '' %>"><%= p.stoc %></span></td>
-          <td><%= p.activ ? '✅ Activ' : '⛔ Inactiv' %></td>
+          <td><span class="dot-status <%= p.activ ? 'on' : 'off' %>"><%= p.activ ? 'Activ' : 'Inactiv' %></span></td>
           <td class="actions">
             <a href="/admin/produse/<%= p.id_produs %>/editeaza" class="btn-ghost btn-sm">Editează</a>
             <a href="/admin/stoc?produs=<%= p.id_produs %>" class="btn-ghost btn-sm">Stoc</a>
